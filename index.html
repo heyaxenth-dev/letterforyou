@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>A letter for you</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;font-family:Georgia,serif;background:var(--bg);color:#2d2424}
+  body.christmas{--bg:linear-gradient(160deg,#0f3d2e,#08241b);--accent:#a4262c;--icon:"🎄"}
+  body.rose{--bg:linear-gradient(160deg,#f6c9d0,#e59aa8);--accent:#a83a56;--icon:"🌹"}
+  body.night{--bg:linear-gradient(160deg,#1c2150,#0a0c22);--accent:#4a51a3;--icon:"✨"}
+  .card{width:100%;max-width:560px;background:#fffaf2;border-radius:14px;padding:36px 28px;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:rise .7s ease}
+  .icon{font-size:48px;text-align:center}
+  .icon::before{content:var(--icon)}
+  h1{text-align:center;font-size:1.5rem;margin:12px 0}
+  .hint{text-align:center;color:#75665c;font-style:italic}
+  input{width:100%;padding:14px;margin-top:12px;border:1px solid #cdbfae;border-radius:8px;font:inherit;text-align:center}
+  button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;cursor:pointer}
+  #err{min-height:1.4em;text-align:center;color:#a4262c}
+  #letter p{white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}
+  #from{text-align:right}
+  .shake{animation:shake .35s}
+  @keyframes rise{from{opacity:0;transform:translateY(24px)}}
+  @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="card" id="lock">
+  <div class="icon"></div>
+  <h1>Someone left you a letter</h1>
+  <p class="hint" id="hint"></p>
+  <form id="f">
+    <input id="pass" type="password" placeholder="Enter passcode" aria-label="Passcode" autocomplete="off" required>
+    <button id="btn">Open letter</button>
+    <p id="err" role="alert"></p>
+  </form>
+</main>
+<article class="card" id="letter" hidden>
+  <div class="icon"></div>
+  <p id="to"></p>
+  <p id="body"></p>
+  <p id="from"></p>
+</article>
+<script>
+const D = {"salt":"61MrJ7vHU6AhUUo7ly2AUA==","iv":"A1+aUYgmSXiYqWTQ","data":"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","hint":"Your Code + Name","theme":"christmas"};
+const $ = id => document.getElementById(id);
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+document.body.className = D.theme;
+if (D.hint) $('hint').textContent = 'Hint: ' + D.hint;
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('btn').disabled = true;
+  $('err').textContent = '';
+  try {
+    const pass = $('pass').value.trim().toLowerCase().normalize();
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:bytes(D.salt), iterations:600000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:bytes(D.iv)}, key, bytes(D.data));
+    const L = JSON.parse(new TextDecoder().decode(plain));
+    for (const k of ['to','body','from']) $(k).textContent = L[k];
+    $('lock').hidden = true;
+    $('letter').hidden = false;
+  } catch {
+    $('err').textContent = 'That is not the passcode. Try again.';
+    $('lock').classList.remove('shake');
+    void $('lock').offsetWidth;
+    $('lock').classList.add('shake');
+  }
+  $('btn').disabled = false;
+});
+</script>
+</body>
+</html>
